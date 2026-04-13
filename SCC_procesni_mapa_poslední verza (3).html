@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<title>SCC – Procesní mapa</title>
+<style>
+  :root {
+    --magenta: #C2185B;
+    --magenta-dark: #AD1457;
+    --magenta-mid: #E91E8C;
+    --magenta-hero: #D81B60;
+    --magenta-light: #FCE4EC;
+    --magenta-pale: #FFF0F5;
+    --black: #111111;
+    --gray-dark: #2C2C2C;
+    --gray-mid: #555555;
+    --gray-light: #AAAAAA;
+    --gray-border: #E0E0E0;
+    --gray-bg: #F7F7F7;
+    --white: #FFFFFF;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+    color: var(--black);
+    margin: 0;
+    padding: 40px 48px;
+    background: var(--white);
+    max-width: 1100px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: #D81B60;
+    border-radius: 8px;
+    padding: 40px 44px;
+    margin-bottom: 40px;
+  }
+  .hero h1 span { color: var(--white); }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--white);
+    margin: 0 0 18px;
+    line-height: 1.2;
+  }
+  .hero-lead {
+    font-size: 14px;
+    color: rgba(255,255,255,0.85);
+    line-height: 1.75;
+    max-width: 700px;
+    margin-bottom: 32px;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .hero-stat {
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 6px;
+    padding: 14px 22px;
+    min-width: 110px;
+    text-align: center;
+    background: rgba(255,255,255,0.12);
+  }
+  .hero-stat-n {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+  }
+  .hero-stat-l {
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 5px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  .hero-contact {
+    margin-top: 20px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+  }
+  .hero-contact a {
+    color: var(--white);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255,255,255,0.35);
+    padding-bottom: 1px;
+  }
+
+  /* ── ROLE CARDS ── */
+  .roles-section { margin-bottom: 40px; }
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--gray-light);
+    margin-bottom: 14px;
+  }
+  .roles-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .role-card {
+    border: 1px solid var(--gray-border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .role-card-header {
+    padding: 16px 18px 14px;
+  }
+  .role-card-header-leader  { background: #111111; }
+  .role-card-header-scc     { background: var(--gray-dark); }
+  .role-card-header-senior  { background: var(--magenta-dark); }
+  .role-card-header-data    { background: var(--magenta); }
+  .role-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 6px;
+  }
+  .role-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.3;
+  }
+  .role-card-body {
+    padding: 14px 16px;
+    background: var(--white);
+  }
+  .role-card-body p {
+    font-size: 12px;
+    color: var(--gray-mid);
+    line-height: 1.6;
+    margin: 0 0 10px;
+  }
+  .role-card-body p:last-of-type { margin-bottom: 10px; }
+  .role-pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin: 2px 2px 2px 0;
+  }
+  .pill-black  { background: #EEEEEE; color: var(--black); }
+  .pill-scc    { background: #EEEEEE; color: var(--gray-dark); }
+  .pill-senior { background: var(--magenta-light); color: var(--magenta-dark); }
+  .pill-data   { background: var(--magenta-light); color: var(--magenta-dark); }
+
+  /* ── OBLAST CARDS ── */
+  .oblast-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  .oblast-card {
+    border: 1px solid var(--gray-border);
+    border-top: 3px solid var(--magenta);
+    border-radius: 6px;
+    padding: 16px;
+    background: var(--white);
+  }
+  .oblast-card-icon {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--magenta-light);
+    color: var(--magenta-dark);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .oblast-card h3 { font-size: 13px; font-weight: 600; color: var(--black); margin: 0 0 6px; }
+  .oblast-card p  { font-size: 12px; color: var(--gray-mid); line-height: 1.55; margin: 0; }
+
+  /* ── NOTE ── */
+  .note {
+    background: var(--magenta-pale);
+    border-left: 3px solid var(--magenta);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--gray-dark);
+    margin-bottom: 36px;
+    border-radius: 0 6px 6px 0;
+    line-height: 1.6;
+  }
+  .note strong { color: var(--magenta-dark); }
+
+  /* ── SECTION HEADINGS ── */
+  .section-heading {
+    display: flex; align-items: center; gap: 12px;
+    margin: 40px 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--black);
+  }
+  .section-heading h2 {
+    font-size: 14px; font-weight: 700; color: var(--black);
+    margin: 0; text-transform: uppercase; letter-spacing: .06em;
+  }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 3px; white-space: nowrap;
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  .badge-sloty     { background: var(--black); color: var(--white); }
+  .badge-prijem    { background: var(--magenta); color: var(--white); }
+  .badge-fakturace { background: var(--magenta-dark); color: var(--white); }
+  .badge-zplatn    { background: var(--gray-dark); color: var(--white); }
+  .badge-rekl      { background: var(--magenta-light); color: var(--magenta-dark); border: 1px solid var(--magenta); }
+
+  .proaktivni {
+    font-size: 10px; color: var(--magenta-dark); background: var(--magenta-light);
+    border: 1px solid var(--magenta); padding: 1px 7px; border-radius: 3px;
+    margin-left: 6px; font-weight: 700; vertical-align: middle; letter-spacing: .03em;
+  }
+
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; margin-bottom: 4px; font-size: 13px; }
+  thead tr { background: var(--black); }
+  thead th {
+    padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600;
+    color: #ffffff !important; text-transform: uppercase; letter-spacing: .05em;
+    border: 1px solid var(--black);
+  }
+  tbody tr { border: 1px solid var(--gray-border); }
+  tbody tr:nth-child(even) { background: var(--gray-bg); }
+  tbody tr:hover { background: var(--magenta-pale); }
+  tbody td { padding: 11px 12px; vertical-align: top; border: 1px solid var(--gray-border); line-height: 1.55; }
+  .col-krok    { width: 20%; font-weight: 500; color: var(--black); }
+  .col-trigger { width: 20%; color: var(--gray-mid); font-style: italic; }
+  .col-cinnost { width: 32%; color: var(--gray-dark); }
+  .col-vystup  { width: 16%; color: var(--gray-mid); }
+  .col-spol    { width: 12%; color: var(--gray-mid); }
+  .small-note  { font-size: 11px; color: var(--gray-light); margin-top: 4px; }
+
+  /* ── ČLENOVÉ TÝMU ── */
+  .members-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 36px;
+  }
+  .member-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid var(--gray-border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: var(--white);
+  }
+  .member-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--magenta-light);
+    color: var(--magenta-dark);
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .member-avatar.leader-av { background: var(--black); color: var(--white); }
+  .member-avatar.senior-av { background: var(--magenta-dark); color: var(--white); }
+  .member-avatar.data-av   { background: var(--magenta); color: var(--white); }
+  .member-name { font-size: 13px; font-weight: 500; color: var(--black); line-height: 1.3; }
+  .member-role { font-size: 11px; color: var(--gray-light); margin-top: 2px; }
+
+  /* ── FOOTER ── */
+  .doc-footer {
+    margin-top: 52px; padding-top: 16px;
+    border-top: 1px solid var(--gray-border);
+    font-size: 12px; color: var(--gray-light);
+    display: flex; justify-content: space-between;
+  }
+  .footer-dot {
+    display: inline-block; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--magenta);
+    margin-right: 8px; vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Supply Chain Coordination · Procesní dokumentace</div>
+  <h1>Co dělá <span>Supply Chain Coordinator?</span></h1>
+  <p class="hero-lead">
+    SCC team je pojítkem mezi nákupem, sklady, dopravci, dodavateli a financemi.
+    Zatímco ostatní týmy řeší svůj díl procesu, SCC drží celý tok zboží pohromadě —
+    od rezervace slotu přes příjem na skladu až po to, že faktura sedí a zboží je dostupné zákazníkovi.
+    Hodně práce je tiché a neviditelné. Přesně proto tahle stránka existuje.
+  </p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-n">12</div><div class="hero-stat-l">procesních kroků</div></div>
+    <div class="hero-stat"><div class="hero-stat-n">5</div><div class="hero-stat-l">oblastí procesu</div></div>
+    <div class="hero-stat"><div class="hero-stat-n">4</div><div class="hero-stat-l">role v teamu</div></div>
+  </div>
+  <div class="hero-contact">Kontakt na tým: <a href="/cdn-cgi/l/email-protection#6e1d1b1e1e02170d060f0700400d01011c0a07000f1a011c1d2e00011a070001400d0103"><span class="__cf_email__" data-cfemail="92e1e7e2e2feebf1faf3fbfcbcf1fdfde0f6fbfcf3e6fde0e1d2fcfde6fbfcfdbcf1fdff">[email&#160;protected]</span></a></div>
+</div>
+
+<!-- ROLE CARDS -->
+<div class="roles-section">
+  <div class="section-label">Role v teamu</div>
+  <div class="roles-grid">
+
+    <div class="role-card">
+      <div class="role-card-header role-card-header-leader">
+        <div class="role-tag">Vedení týmu</div>
+        <div class="role-name">Supply Chain Coordinator Team Leader</div>
+      </div>
+      <div class="role-card-body">
+        <p>Vede tým, podporuje lidi v každodenní práci a zastupuje SCC navenek. Řeší eskalace a krizové situace, spolupracuje s ostatními týmy a zajišťuje, že procesy fungují jako celek.</p>
+        <div>
+          <span class="role-pill pill-black">Vedení týmu</span>
+          <span class="role-pill pill-black">Eskalace</span>
+          <span class="role-pill pill-black">Mezitýmová spolupráce</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="role-card">
+      <div class="role-card-header role-card-header-scc">
+        <div class="role-tag">Základní role</div>
+        <div class="role-name">Supply Chain Coordinator</div>
+      </div>
+      <div class="role-card-body">
+        <p>Zajišťuje každodenní operativní kroky — avíza, příjem dokladů, komunikaci s dodavateli a sklady.</p>
+        <div>
+          <span class="role-pill pill-scc">Operativa</span>
+          <span class="role-pill pill-scc">Komunikace</span>
+          <span class="role-pill pill-scc">Avíza</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="role-card">
+      <div class="role-card-header role-card-header-senior">
+        <div class="role-tag">Zkušená role</div>
+        <div class="role-name">Supply Chain Coordinator Senior</div>
+      </div>
+      <div class="role-card-body">
+        <p>Kromě operativy má navíc metodickou a koordinační odpovědnost — nastavuje postupy, řeší složitější případy a podporuje tým.</p>
+        <div>
+          <span class="role-pill pill-senior">Metodika</span>
+          <span class="role-pill pill-senior">Koordinace</span>
+          <span class="role-pill pill-senior">Eskalace</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="role-card">
+      <div class="role-card-header role-card-header-data">
+        <div class="role-tag">Specializovaná role</div>
+        <div class="role-name">Supply Chain Coordinator Data Specialist</div>
+      </div>
+      <div class="role-card-body">
+        <p>Spravuje rezervační systém vykládek — Ringil DAP i schvalování FCA avizací. Má na starosti rezervace slotů, zpracování avíz závozů a změny termínů. Provádí také datové analýzy spojené se závozy a skladovými pohyby.</p>
+        <div>
+          <span class="role-pill pill-data">Ringil DAP</span>
+          <span class="role-pill pill-data">FCA schvalování</span>
+          <span class="role-pill pill-data">Sloty</span>
+          <span class="role-pill pill-data">Datové analýzy</span>
+        </div>
+          <span class="role-pill pill-data">Sloty</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- OBLAST CARDS -->
+<div class="section-label">Oblasti odpovědnosti</div>
+<div class="oblast-grid">
+  <div class="oblast-card">
+    <div class="oblast-card-icon">SL</div>
+    <h3>Sloty &amp; avíza</h3>
+    <p>Zajišťuje, aby zboží přijelo ve správný čas — a když se plán změní, koordinuje to rychle.</p>
+  </div>
+  <div class="oblast-card">
+    <div class="oblast-card-icon">PŘ</div>
+    <h3>Příjem zboží</h3>
+    <p>Nahrává doklady do systémů a prioritizuje příjem, zejména u zboží hrozícího výpadkem.</p>
+  </div>
+  <div class="oblast-card">
+    <div class="oblast-card-icon">FA</div>
+    <h3>Fakturace</h3>
+    <p>Řeší chybějící nebo chybné faktury s dodavateli, aby finanční tok nezasekl příjem zboží.</p>
+  </div>
+  <div class="oblast-card">
+    <div class="oblast-card-icon">ZP</div>
+    <h3>Zplatňování</h3>
+    <p>Urguje balancery, dohrává doklady a řeší nesoulady — aby se zboží dostalo k zákazníkovi co nejdřív.</p>
+  </div>
+  <div class="oblast-card">
+    <div class="oblast-card-icon">RE</div>
+    <h3>Reklamace</h3>
+    <p>Ověřuje faktury a zajišťuje jejich doplnění, aby reklamační procesy Complaints neuvízly bez podkladů.</p>
+  </div>
+</div>
+
+<div class="section-label" style="margin-top:8px">Členové týmu</div>
+<div class="members-grid">
+  <div class="member-card">
+    <div class="member-avatar leader-av">OT</div>
+    <div><div class="member-name">Olesya Tarasenko</div><div class="member-role">Team Leader</div></div>
+  </div>
+  <div class="member-card">
+    <div class="member-avatar senior-av">AP</div>
+    <div><div class="member-name">Alexandra Pavlovičová</div><div class="member-role">SCC Senior</div></div>
+  </div>
+  <div class="member-card">
+    <div class="member-avatar senior-av">BŠ</div>
+    <div><div class="member-name">Bára Šíblová</div><div class="member-role">SCC Senior</div></div>
+  </div>
+  <div class="member-card">
+    <div class="member-avatar data-av">MN</div>
+    <div><div class="member-name">Tomáš Strašák</div><div class="member-role">Data Specialist</div></div>
+  </div>
+  <div class="member-card">
+    <div class="member-avatar">AK</div>
+    <div><div class="member-name">Adriana Kunovjánková</div><div class="member-role">SCC</div></div>
+  </div>
+  <div class="member-card">
+    <div class="member-avatar">KK</div>
+    <div><div class="member-name">Karolína Krištofová</div><div class="member-role">SCC</div></div>
+  </div>
+  <div class="member-card">
+    <div class="member-avatar">LS</div>
+    <div><div class="member-name">Lenka Schmidtová</div><div class="member-role">SCC</div></div>
+  </div>
+  <div class="member-card">
+    <div class="member-avatar">LH</div>
+    <div><div class="member-name">Lucie Hanáková</div><div class="member-role">SCC</div></div>
+  </div>
+  <div class="member-card">
+    <div class="member-avatar">ML</div>
+    <div><div class="member-name">Martin Langr</div><div class="member-role">SCC</div></div>
+  </div>
+  <div class="member-card">
+    <div class="member-avatar">MC</div>
+    <div><div class="member-name">Monika Chocholáčková</div><div class="member-role">SCC</div></div>
+  </div>
+  <div class="member-card">
+    <div class="member-avatar">OŠ</div>
+    <div><div class="member-name">Ondrej Šnirc</div><div class="member-role">SCC</div></div>
+  </div>
+  <div class="member-card">
+    <div class="member-avatar">VŽ</div>
+    <div><div class="member-name">Veronika Žemlová</div><div class="member-role">SCC</div></div>
+  </div>
+</div>
+
+<!-- NOTE -->
+<div class="note">
+  <strong>Proaktivní kroky</strong> — označené štítkem <span class="proaktivni">proaktivní</span> — SCC nečeká na podnět zvenku.
+  Sám sleduje report <em>Product outage warning</em> a jedná dřív, než se výpadek stane problémem.
+</div>
+
+<!-- ══ SLOTY ══ -->
+<div class="section-heading">
+  <span class="badge badge-sloty">Sloty &amp; avíza</span>
+  <h2>Rezervace, změny termínů a avíza závozů</h2>
+</div>
+<table>
+  <thead><tr>
+    <th class="col-krok">Krok</th>
+    <th class="col-trigger">Spouštěč</th>
+    <th class="col-cinnost">Činnost SCC</th>
+    <th class="col-vystup">Výstup</th>
+    <th class="col-spol">Spolupráce</th>
+  </tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-krok">Rezervace slotu dodavatelem</td>
+      <td class="col-trigger">Termín dodání z objednávky</td>
+      <td>Data Specialist spravuje rezervační systém Ringil DAP — zajišťuje, aby dodavatelé měli přístup ke správným slotům a rezervace proběhla v pořádku.</td>
+      <td class="col-vystup">Rezervovaný slot v Ringil DAP</td>
+      <td class="col-spol">Dodavatel, Transport</td>
+    </tr>
+    <tr>
+      <td class="col-krok">Zpracování požadavku na změnu slotu</td>
+      <td class="col-trigger">Dodavatel nemůže změnit slot sám v systému</td>
+      <td>Data Specialist zajistí veškeré potřebné údaje ke změně, zadá požadavek do Bookovací tabulky a odešle změnu zpět dodavateli.</td>
+      <td class="col-vystup">Aktualizovaný slot v systému</td>
+      <td class="col-spol">Dodavatel, Transport Specialist</td>
+    </tr>
+    <tr>
+      <td class="col-krok">Informování nákupčího o změně termínu</td>
+      <td class="col-trigger">Aktualizovaný slot po změně</td>
+      <td>SCC kontaktuje nákupčího formou kopie emailu, aby změnil termín dodání v objednávce.</td>
+      <td class="col-vystup">Zaslaná informace nákupčímu</td>
+      <td class="col-spol">Nákupčí</td>
+    </tr>
+    <tr>
+      <td class="col-krok">Schválení FCA avizace</td>
+      <td class="col-trigger">FCA pickup request od dodavatele v Ringilu</td>
+      <td>Data Specialist kontroluje a schvaluje FCA avizace v Ringilu — ověřuje vazbu na objednávku, správný cílový DC a kompletnost údajů.</td>
+      <td class="col-vystup">Schválená FCA avizace</td>
+      <td class="col-spol">Dodavatel, Transport</td>
+    </tr>
+    <tr>
+      <td class="col-krok">Zpracování avíza závozu (na žádost)</td>
+      <td class="col-trigger">Email / Teams požadavek od nákupčího</td>
+      <td>SCC zadá avízo do excelovských tabulek SC a Invoice. Předá požadavek na sklad a kontroluje zpracování.</td>
+      <td class="col-vystup">Avízo zaznamenané v tabulce, předáno skladu</td>
+      <td class="col-spol">Nákupčí, SC referent, Sklad</td>
+    </tr>
+    <tr>
+      <td class="col-krok">Avízo závozu při výpadcích <span class="proaktivni">proaktivní</span></td>
+      <td class="col-trigger">Report Product outage warning</td>
+      <td>SCC sám inicializuje avízo závozu prostřednictvím tabulek SC a Invoice bez čekání na požadavek nákupčího.</td>
+      <td class="col-vystup">Avízo zaznamenané v tabulce</td>
+      <td class="col-spol">SC referent, Sklad</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ══ PŘÍJEM ══ -->
+<div class="section-heading">
+  <span class="badge badge-prijem">Příjem zboží</span>
+  <h2>Dokladová část příjmu a prioritizace</h2>
+</div>
+<table>
+  <thead><tr>
+    <th class="col-krok">Krok</th>
+    <th class="col-trigger">Spouštěč</th>
+    <th class="col-cinnost">Činnost SCC</th>
+    <th class="col-vystup">Výstup</th>
+    <th class="col-spol">Spolupráce</th>
+  </tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-krok">Nahrání SD dokladu do příjmu</td>
+      <td class="col-trigger">SD doklad k dodávce</td>
+      <td>SCC nahraje doklad do systému ELIS (SD přidat do příjmu). Tuto činnost vykonává SCC společně s Balancingem.</td>
+      <td class="col-vystup">Doklad přidaný k fyzickému příjmu</td>
+      <td class="col-spol">Balancing</td>
+    </tr>
+    <tr>
+      <td class="col-krok">Zpracování požadavku na prioritní příjem (na žádost)</td>
+      <td class="col-trigger">Požadavek nákupčího na prioritní příjem</td>
+      <td>SCC zadá požadavek do excelu SC a předá na sklad. SC ověří zpracování a potvrdí napípání.
+        <div class="small-note">Zdroj: Priority příjmu – COMMERCIAL – CONFLUENCE</div>
+      </td>
+      <td class="col-vystup">Napípané zboží, potvrzení SC</td>
+      <td class="col-spol">Nákupčí, SC referent, Sklad</td>
+    </tr>
+    <tr>
+      <td class="col-krok">Prioritní příjem při výpadcích <span class="proaktivni">proaktivní</span></td>
+      <td class="col-trigger">Report Product outage warning</td>
+      <td>SCC sám prioritizuje příjem výpadkového zboží přes tabulky SC a Invoice bez žádosti nákupčího. SC předá na sklad a ověří zpracování.</td>
+      <td class="col-vystup">Napípané zboží, potvrzení SC → SCC</td>
+      <td class="col-spol">SC referent, Sklad</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ══ FAKTURACE ══ -->
+<div class="section-heading">
+  <span class="badge badge-fakturace">Fakturace</span>
+  <h2>Chybějící faktury, opravy a validace DUZP</h2>
+</div>
+<table>
+  <thead><tr>
+    <th class="col-krok">Krok</th>
+    <th class="col-trigger">Spouštěč</th>
+    <th class="col-cinnost">Činnost SCC</th>
+    <th class="col-vystup">Výstup</th>
+    <th class="col-spol">Spolupráce</th>
+  </tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-krok">Zajištění chybějící faktury od dodavatele</td>
+      <td class="col-trigger">Faktura nebyla dodána současně s dodávkou</td>
+      <td>SCC zajistí dodatečné zaslání faktury od dodavatele do finančního systému.</td>
+      <td class="col-vystup">Faktura ve finančním systému</td>
+      <td class="col-spol">Dodavatel, SC</td>
+    </tr>
+    <tr>
+      <td class="col-krok">Oprava chybné hlavičky faktury</td>
+      <td class="col-trigger">Žádost o opravu od Invoice (název, adresa, VAT…)</td>
+      <td>SCC vyřídí opravu faktury přímo s dodavatelem. Opravená faktura se vrací do procesu.</td>
+      <td class="col-vystup">Opravená faktura</td>
+      <td class="col-spol">Invoice, Dodavatel</td>
+    </tr>
+    <tr>
+      <td class="col-krok">Validace DUZP faktury</td>
+      <td class="col-trigger">DUZP faktury se liší od termínu dodání o více než ±1 týden</td>
+      <td>Systém generuje WF pro schválení. Nákupčí schválí nebo zamítne zadání faktury a upraví termín dodání v objednávce. V případě potřeby řeší nákupčí opravu faktury přímo s dodavatelem.</td>
+      <td class="col-vystup">Schválení / zamítnutí; aktualizovaný termín</td>
+      <td class="col-spol">Invoice, Nákupčí</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ══ ZPLATŇOVÁNÍ ══ -->
+<div class="section-heading">
+  <span class="badge badge-zplatn">Zplatňování</span>
+  <h2>Urgence a podpora příjmu</h2>
+</div>
+<table>
+  <thead><tr>
+    <th class="col-krok">Krok</th>
+    <th class="col-trigger">Spouštěč</th>
+    <th class="col-cinnost">Činnost SCC</th>
+    <th class="col-vystup">Výstup</th>
+    <th class="col-spol">Spolupráce</th>
+  </tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-krok">Urgence balancerů a podpora příjmu</td>
+      <td class="col-trigger">Požadavek nákupčího nebo problematický balans</td>
+      <td>SCC urguje balancery na dokončení příjmu. Dohrává doklady do příjmového systému, urguje sklad, řeší nesoulady v e-transportu (CZ/RO) a reklamace závozů.</td>
+      <td class="col-vystup">Uzavřený příjem, předané informace Balancingu</td>
+      <td class="col-spol">Nákupčí, Balancing, Sklad</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ══ REKLAMACE ══ -->
+<div class="section-heading">
+  <span class="badge badge-rekl">Reklamace</span>
+  <h2>Součinnost při reklamačním procesu</h2>
+</div>
+<table>
+  <thead><tr>
+    <th class="col-krok">Krok</th>
+    <th class="col-trigger">Spouštěč</th>
+    <th class="col-cinnost">Činnost SCC</th>
+    <th class="col-vystup">Výstup</th>
+    <th class="col-spol">Spolupráce</th>
+  </tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-krok">Ověření existence faktury při reklamaci</td>
+      <td class="col-trigger">Dotaz od Complaints — zboží bez faktury</td>
+      <td>SCC ověří existenci faktury v systému. Pokud objednávka existuje a faktura chybí, SCC zajistí její zaslání od dodavatele.</td>
+      <td class="col-vystup">Informace o existenci faktury / faktura ve FinIS</td>
+      <td class="col-spol">Complaints, Dodavatel</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- FOOTER -->
+<div class="doc-footer">
+ 
